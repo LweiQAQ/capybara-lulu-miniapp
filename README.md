@@ -126,4 +126,5 @@ npm run build:h5          # H5 构建
 
 ## 相关仓库
 
-- 后端服务：`capybara-lulu-server`（Spring Boot 2.7 + MyBatis-Plus + MySQL 8）
+- 小程序端：[`capybara-lulu-miniapp`](https://github.com/LweiQAQ/capybara-lulu-miniapp)（当前仓库）
+- 后端服务：[`capybara-lulu-server`](https://github.com/LweiQAQ/capybara-lulu-server)（Spring Boot 2.7 + MyBatis-Plus + MySQL 8）
