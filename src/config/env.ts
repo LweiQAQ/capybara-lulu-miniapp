@@ -10,6 +10,16 @@ export const API_BASE_URL = 'http://localhost:8080/api'
 export const REQUEST_TIMEOUT = 15000
 export const TOKEN_STORAGE_KEY = 'lulu_token'
 
+/** 去掉末尾的 /api，得到服务根地址，用于拼接 /files/** 静态资源。 */
+export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, '')
+
+/** 把后端返回的相对路径（如 /files/avatar/x.png）拼成完整可访问地址。 */
+export function mediaUrl(path?: string): string {
+  if (!path) return ''
+  if (/^http(s)?:\/\//.test(path)) return path
+  return API_ORIGIN + path
+}
+
 /** 订单通知（订阅消息）模板 ID；留空则不展示「开启订单提醒」入口。 */
 export const ORDER_TEMPLATE_ID = ''
 

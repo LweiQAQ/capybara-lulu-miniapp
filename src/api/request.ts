@@ -70,3 +70,38 @@ export function request<T>(url: string, options: RequestOptions = {}): Promise<T
     })
   })
 }
+
+/** 文件上传（multipart/form-data），统一按 { code, message, data } 解析。 */
+export function upload<T>(url: string, filePath: string, name = 'file'): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const token = getToken()
+    uni.uploadFile({
+      url: `${API_BASE_URL}${url}`,
+      filePath,
+      name,
+      header: token ? { Authorization: `Bearer ${token}` } : {},
+      success: (res) => {
+        let body: ApiResponse<T> | null = null
+        try {
+          body = JSON.parse(res.data as unknown as string) as ApiResponse<T>
+        } catch (e) {
+          body = null
+        }
+        if (res.statusCode >= 200 && res.statusCode < 300 && body && body.code === 200) {
+          resolve(body.data)
+          return
+        }
+        if (res.statusCode === 401) {
+          clearToken()
+        }
+        const message = (body && body.message) || '上传失败'
+        uni.showToast({ title: message, icon: 'none' })
+        reject(new Error(message))
+      },
+      fail: (error) => {
+        uni.showToast({ title: '无法连接服务', icon: 'none' })
+        reject(error)
+      }
+    })
+  })
+}

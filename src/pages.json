@@ -31,6 +31,12 @@
       }
     },
     {
+      "path": "pages/profile/setup",
+      "style": {
+        "navigationBarTitleText": "设置昵称与头像"
+      }
+    },
+    {
       "path": "pages/group/setup",
       "style": {
         "navigationBarTitleText": "创建或加入家庭组"

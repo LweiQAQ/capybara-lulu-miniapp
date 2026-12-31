@@ -44,14 +44,19 @@ export type Group = {
 export type Member = {
   userId: string
   nickname: string
+  avatar: string
   role: 'owner' | 'member'
   status: 'pending' | 'approved'
 }
 
-/** 当前用户：登录身份 + 所属组（group 为已通过；pendingGroup 为审核中）。 */
+/**
+ * 当前用户：登录身份 + 所属组。
+ * group 为已通过审核的组；pendingGroup 为审核中的申请。
+ */
 export type CurrentUser = {
   id: string
   nickname: string
+  avatar: string
   groupRole: 'owner' | 'member' | null
   group: Group | null
   pendingGroup: Group | null

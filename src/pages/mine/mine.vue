@@ -1,9 +1,10 @@
 <template>
   <view class="page">
     <view class="card row">
-      <LuluSprite v-bind="sprites.love" :width="100" />
+      <image v-if="avatarUrl" class="avatar" :src="avatarUrl" mode="aspectFill" />
+      <LuluSprite v-else v-bind="sprites.love" :width="100" />
       <view>
-        <view class="title">{{ s.user.nickname }}</view>
+        <view class="title">{{ s.user.nickname || '未设置昵称' }}</view>
         <view class="muted">{{ s.isOwner ? '组长' : '成员' }} · {{ s.group?.name }}</view>
       </view>
     </view>
@@ -24,6 +25,7 @@
       <view v-if="s.isOwner" class="card entry" @tap="go('/pages/dish/manage')">🍳 菜品管理　›</view>
       <view v-if="s.isOwner" class="card entry" @tap="go('/pages/stats/stats')">📊 统计面板　›</view>
       <view class="card entry" @tap="go('/pages/order/history')">🕘 订单历史　›</view>
+      <view class="card entry" @tap="go('/pages/profile/setup')">🙋 编辑资料　›</view>
     </view>
 
     <template v-if="s.isOwner && ORDER_TEMPLATE_ID">
@@ -41,13 +43,16 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useAppStore } from '../../stores/app'
 import LuluSprite from '../../components/LuluSprite.vue'
 import { sprites } from '../../data/sprites'
-import { ORDER_TEMPLATE_ID } from '../../config/env'
+import { ORDER_TEMPLATE_ID, mediaUrl } from '../../config/env'
 
 const s = useAppStore()
+
+const avatarUrl = computed(() => mediaUrl(s.user.avatar))
 
 function go(url: string) {
   uni.navigateTo({ url })
@@ -105,6 +110,12 @@ onShow(() => {
 </script>
 
 <style scoped>
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+}
+
 .entry {
   display: flex;
   align-items: center;

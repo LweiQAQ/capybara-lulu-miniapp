@@ -12,12 +12,32 @@ import type { CurrentUser, Dish, Group, Member, Order, Status } from '../types'
 export { categories }
 export type { CurrentUser, Dish, Group, Member, Order, Status }
 
-const EMPTY_USER: CurrentUser = { id: '', nickname: '', groupRole: null, group: null, pendingGroup: null }
+const EMPTY_USER: CurrentUser = {
+  id: '',
+  nickname: '',
+  avatar: '',
+  groupRole: null,
+  group: null,
+  pendingGroup: null
+}
 
 const PHASE_ROUTES: Record<string, string> = {
   login: '/pages/login/login',
+  profile: '/pages/profile/setup',
   setup: '/pages/group/setup',
   pending: '/pages/group/pending'
+}
+
+/** 后端可能返回 null 字段，统一归一化，避免模板里出现 undefined。 */
+function normalizeUser(raw: any): CurrentUser {
+  return {
+    id: raw?.id || '',
+    nickname: raw?.nickname || '',
+    avatar: raw?.avatar || '',
+    groupRole: raw?.groupRole || null,
+    group: raw?.group || null,
+    pendingGroup: raw?.pendingGroup || null
+  }
 }
 
 export const useAppStore = defineStore('lulu', () => {
@@ -29,13 +49,18 @@ export const useAppStore = defineStore('lulu', () => {
 
   const count = computed(() => Object.values(cart.value).reduce((a, b) => a + b, 0))
   const isLoggedIn = computed(() => !!user.value.id && user.value.id !== 'guest')
+  const hasNickname = computed(() => !!user.value.nickname)
   const isOwner = computed(() => user.value.groupRole === 'owner')
   const group = computed(() => user.value.group)
   const hasGroup = computed(() => !!user.value.group)
 
-  /** 引导阶段：login 未登录 / setup 未加入组 / pending 审核中 / ready 可用。 */
-  const phase = computed<'login' | 'setup' | 'pending' | 'ready'>(() => {
+  /**
+   * 引导阶段：
+   * login 未登录 / profile 未设置昵称 / setup 未加入组 / pending 审核中 / ready 可用
+   */
+  const phase = computed<'login' | 'profile' | 'setup' | 'pending' | 'ready'>(() => {
     if (!isLoggedIn.value) return 'login'
+    if (!hasNickname.value) return 'profile'
     if (hasGroup.value) return 'ready'
     if (user.value.pendingGroup) return 'pending'
     return 'setup'
@@ -79,7 +104,7 @@ export const useAppStore = defineStore('lulu', () => {
 
   async function refreshUser() {
     try {
-      user.value = await userApi.me()
+      user.value = normalizeUser(await userApi.me())
     } catch (e) {
       user.value = { ...EMPTY_USER }
     }
@@ -151,11 +176,11 @@ export const useAppStore = defineStore('lulu', () => {
 
   function applyLogin(result: { token: string; user: CurrentUser }) {
     setToken(result.token)
-    user.value = result.user
+    user.value = normalizeUser(result.user)
   }
 
-  /** 正式登录：wx.login -> /auth/wechat */
-  async function loginWithWechat(nickname?: string) {
+  /** 正式登录：wx.login -> /auth/wechat（昵称登录后再设置） */
+  async function loginWithWechat() {
     const code = await new Promise<string>((resolve, reject) => {
       uni.login({
         success: (res) => {
@@ -165,7 +190,7 @@ export const useAppStore = defineStore('lulu', () => {
         fail: reject
       })
     })
-    applyLogin(await authApi.wechatLogin(code, nickname))
+    applyLogin(await authApi.wechatLogin(code))
     return user.value
   }
 
@@ -173,6 +198,19 @@ export const useAppStore = defineStore('lulu', () => {
   async function devLogin(role: 'admin' | 'user', nickname?: string) {
     applyLogin(await authApi.devLogin(role, nickname))
     return user.value
+  }
+
+  /** 设置 / 修改昵称 */
+  async function setNickname(nickname: string) {
+    user.value = normalizeUser(await userApi.updateNickname(nickname))
+    return user.value
+  }
+
+  /** 上传头像，成功后写回本地 user.avatar */
+  async function uploadAvatar(filePath: string) {
+    const result = await userApi.uploadAvatar(filePath)
+    user.value = { ...user.value, avatar: result.url }
+    return result.url
   }
 
   async function createGroup(name: string) {
@@ -233,6 +271,7 @@ export const useAppStore = defineStore('lulu', () => {
     loading,
     count,
     isLoggedIn,
+    hasNickname,
     isOwner,
     group,
     hasGroup,
@@ -252,6 +291,8 @@ export const useAppStore = defineStore('lulu', () => {
     removeDish,
     loginWithWechat,
     devLogin,
+    setNickname,
+    uploadAvatar,
     createGroup,
     joinGroup,
     cancelJoin,
