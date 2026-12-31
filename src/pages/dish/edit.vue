@@ -142,7 +142,7 @@ const preview = computed<Dish>(() => ({
 }))
 
 onLoad(async (q) => {
-  if (s.role !== 'admin') {
+  if (!s.isOwner) {
     uni.switchTab({ url: '/pages/index/index' })
     return
   }
