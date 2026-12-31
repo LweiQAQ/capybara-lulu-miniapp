@@ -1,0 +1,89 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "今天吃什么",
+        "navigationBarBackgroundColor": "#fff8eb",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/order/order",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#fff8eb",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/mine/mine",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#fff8eb",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/order/detail",
+      "style": {
+        "navigationBarTitleText": "订单详情"
+      }
+    },
+    {
+      "path": "pages/order/history",
+      "style": {
+        "navigationBarTitleText": "历史订单"
+      }
+    },
+    {
+      "path": "pages/dish/manage",
+      "style": {
+        "navigationBarTitleText": "菜品管理"
+      }
+    },
+    {
+      "path": "pages/dish/edit",
+      "style": {
+        "navigationBarTitleText": "新增菜品"
+      }
+    },
+    {
+      "path": "pages/stats/stats",
+      "style": {
+        "navigationBarTitleText": "点菜统计"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#9a8a78",
+    "selectedColor": "#f39220",
+    "backgroundColor": "#fffdf7",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "点菜",
+        "iconPath": "/static/lulu/tab_cook_selected.png",
+        "selectedIconPath": "/static/lulu/tab_cook_selected.png"
+      },
+      {
+        "pagePath": "pages/order/order",
+        "text": "订单",
+        "iconPath": "/static/lulu/tab_order_normal.png",
+        "selectedIconPath": "/static/lulu/tab_order_selected.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "/static/lulu/tab_order_normal.png",
+        "selectedIconPath": "/static/lulu/tab_order_selected.png"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#fff8eb",
+    "backgroundColor": "#fff8eb"
+  }
+}

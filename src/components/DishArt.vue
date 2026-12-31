@@ -1,0 +1,2 @@
+<template><image v-if="dish.image" :src="dish.image" mode="aspectFill" :style="{width:width+'rpx',height:width+'rpx',borderRadius:'18rpx'}"/><LuluSprite v-else v-bind="sprites[dish.icon] || sprites.dish" :width="width"/></template>
+<script setup lang="ts">import LuluSprite from './LuluSprite.vue';import {sprites} from '../data/sprites';import type {Dish} from '../stores/app';withDefaults(defineProps<{dish:Dish;width?:number}>(),{width:140})</script>
