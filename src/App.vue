@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// 应用入口：Pinia 在 main.ts 注册；此处做一次启动初始化（拉菜品 + 识别登录态）
+// 应用入口：Pinia 在 main.ts 注册；此处做启动初始化并处理登录 / 家庭组引导
 import { onLaunch } from '@dcloudio/uni-app'
 import { useAppStore } from './stores/app'
 
-onLaunch(() => {
-  useAppStore().bootstrap()
+onLaunch(async () => {
+  const s = useAppStore()
+  await s.bootstrap()
+  s.ensureReady()
 })
 </script>
 

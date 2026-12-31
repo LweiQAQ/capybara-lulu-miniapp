@@ -11,7 +11,7 @@
     {
       "path": "pages/order/order",
       "style": {
-        "navigationBarTitleText": "我的订单",
+        "navigationBarTitleText": "订单",
         "navigationBarBackgroundColor": "#fff8eb",
         "navigationBarTextStyle": "black"
       }
@@ -22,6 +22,30 @@
         "navigationBarTitleText": "我的",
         "navigationBarBackgroundColor": "#fff8eb",
         "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/group/setup",
+      "style": {
+        "navigationBarTitleText": "创建或加入家庭组"
+      }
+    },
+    {
+      "path": "pages/group/pending",
+      "style": {
+        "navigationBarTitleText": "等待加入审核"
+      }
+    },
+    {
+      "path": "pages/group/members",
+      "style": {
+        "navigationBarTitleText": "成员管理"
       }
     },
     {

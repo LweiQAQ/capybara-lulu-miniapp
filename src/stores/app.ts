@@ -3,45 +3,87 @@ import { ref, computed } from 'vue'
 import { dishApi } from '../api/dish'
 import { orderApi } from '../api/order'
 import { authApi, userApi } from '../api/user'
+import { groupApi } from '../api/group'
 import { clearToken, setToken } from '../api/request'
 import { categories } from '../types'
-import type { CurrentUser, Dish, Order, Status } from '../types'
+import type { CurrentUser, Dish, Group, Member, Order, Status } from '../types'
 
 // 兼容页面原有导入方式：import { useAppStore, categories, type Dish } from '.../stores/app'
 export { categories }
-export type { CurrentUser, Dish, Order, Status }
+export type { CurrentUser, Dish, Group, Member, Order, Status }
 
-const GUEST: CurrentUser = { id: 'guest', nickname: '噜噜', role: 'user' }
+const EMPTY_USER: CurrentUser = { id: '', nickname: '', groupRole: null, group: null, pendingGroup: null }
+
+const PHASE_ROUTES: Record<string, string> = {
+  login: '/pages/login/login',
+  setup: '/pages/group/setup',
+  pending: '/pages/group/pending'
+}
 
 export const useAppStore = defineStore('lulu', () => {
   const dishes = ref<Dish[]>([])
   const orders = ref<Order[]>([])
-  const user = ref<CurrentUser>({ ...GUEST })
+  const user = ref<CurrentUser>({ ...EMPTY_USER })
   const cart = ref<Record<string, number>>({})
   const loading = ref(false)
 
   const count = computed(() => Object.values(cart.value).reduce((a, b) => a + b, 0))
-  const role = computed(() => user.value.role)
+  const isLoggedIn = computed(() => !!user.value.id && user.value.id !== 'guest')
+  const isOwner = computed(() => user.value.groupRole === 'owner')
+  const group = computed(() => user.value.group)
+  const hasGroup = computed(() => !!user.value.group)
+
+  /** 引导阶段：login 未登录 / setup 未加入组 / pending 审核中 / ready 可用。 */
+  const phase = computed<'login' | 'setup' | 'pending' | 'ready'>(() => {
+    if (!isLoggedIn.value) return 'login'
+    if (hasGroup.value) return 'ready'
+    if (user.value.pendingGroup) return 'pending'
+    return 'setup'
+  })
+
   const selected = computed(() =>
     dishes.value
       .filter((d) => (cart.value[d.id] || 0) > 0)
       .map((d) => ({ ...d, quantity: cart.value[d.id] }))
   )
 
-  /** 首次进入：拉取菜品与当前用户 */
+  /** 未进入家庭组时跳转到对应引导页，返回 false。 */
+  function ensureReady(): boolean {
+    const current = phase.value
+    if (current === 'ready') return true
+    uni.reLaunch({ url: PHASE_ROUTES[current] })
+    return false
+  }
+
   async function bootstrap() {
     loading.value = true
     try {
-      await loadDishes()
+      await refreshUser()
     } catch (e) {
       // 请求层已提示
     }
-    try {
-      await refreshUser()
-    } catch (e) {
-      // 未登录按游客
+    if (phase.value === 'ready') {
+      try {
+        await loadDishes()
+      } catch (e) {
+        // 请求层已提示
+      }
+      try {
+        await loadOrders()
+      } catch (e) {
+        // 请求层已提示
+      }
     }
     loading.value = false
+  }
+
+  async function refreshUser() {
+    try {
+      user.value = await userApi.me()
+    } catch (e) {
+      user.value = { ...EMPTY_USER }
+    }
+    return user.value
   }
 
   async function loadDishes() {
@@ -50,15 +92,6 @@ export const useAppStore = defineStore('lulu', () => {
 
   async function loadOrders(status?: Status) {
     orders.value = await orderApi.list(status)
-  }
-
-  async function refreshUser() {
-    try {
-      user.value = await userApi.me()
-    } catch (e) {
-      user.value = { ...GUEST }
-    }
-    return user.value
   }
 
   function add(id: string) {
@@ -116,34 +149,80 @@ export const useAppStore = defineStore('lulu', () => {
     await loadDishes()
   }
 
-  /** 本地联调：切换身份（走 /auth/dev-login） */
-  async function setRole(value: 'admin' | 'user') {
-    const result = await authApi.devLogin(value)
+  function applyLogin(result: { token: string; user: CurrentUser }) {
     setToken(result.token)
     user.value = result.user
-    await loadOrders()
-    return result.user
   }
 
   /** 正式登录：wx.login -> /auth/wechat */
   async function loginWithWechat(nickname?: string) {
     const code = await new Promise<string>((resolve, reject) => {
       uni.login({
-        success: (res) => (res.code ? resolve(res.code) : reject(new Error('未获取到 code'))),
+        success: (res) => {
+          if (res.code) resolve(res.code)
+          else reject(new Error('未获取到 code'))
+        },
         fail: reject
       })
     })
-    const result = await authApi.wechatLogin(code, nickname)
-    setToken(result.token)
-    user.value = result.user
+    applyLogin(await authApi.wechatLogin(code, nickname))
+    return user.value
+  }
+
+  /** 本地联调登录（开发模式） */
+  async function devLogin(role: 'admin' | 'user', nickname?: string) {
+    applyLogin(await authApi.devLogin(role, nickname))
+    return user.value
+  }
+
+  async function createGroup(name: string) {
+    await groupApi.create(name)
+    await refreshUser()
+  }
+
+  async function joinGroup(code: string) {
+    await groupApi.join(code)
+    await refreshUser()
+  }
+
+  async function cancelJoin() {
+    await groupApi.cancelJoin()
+    await refreshUser()
+  }
+
+  async function renameGroup(name: string) {
+    await groupApi.rename(name)
+    await refreshUser()
+  }
+
+  async function dissolveGroup() {
+    await groupApi.dissolve()
+    await refreshUser()
+  }
+
+  function loadMembers() {
+    return groupApi.members()
+  }
+
+  async function approveMember(userId: string) {
+    await groupApi.approve(userId)
     await loadOrders()
-    return result.user
+  }
+
+  async function rejectMember(userId: string) {
+    await groupApi.reject(userId)
+  }
+
+  async function removeMember(userId: string) {
+    await groupApi.remove(userId)
   }
 
   function logout() {
     clearToken()
-    user.value = { ...GUEST }
+    user.value = { ...EMPTY_USER }
     orders.value = []
+    dishes.value = []
+    cart.value = {}
   }
 
   return {
@@ -153,12 +232,17 @@ export const useAppStore = defineStore('lulu', () => {
     cart,
     loading,
     count,
-    role,
+    isLoggedIn,
+    isOwner,
+    group,
+    hasGroup,
+    phase,
     selected,
+    ensureReady,
     bootstrap,
+    refreshUser,
     loadDishes,
     loadOrders,
-    refreshUser,
     add,
     minus,
     clearCart,
@@ -166,8 +250,17 @@ export const useAppStore = defineStore('lulu', () => {
     transition,
     upsert,
     removeDish,
-    setRole,
     loginWithWechat,
+    devLogin,
+    createGroup,
+    joinGroup,
+    cancelJoin,
+    renameGroup,
+    dissolveGroup,
+    loadMembers,
+    approveMember,
+    rejectMember,
+    removeMember,
     logout
   }
 })

@@ -1,5 +1,5 @@
 <template>
-  <view v-if="s.role === 'admin'" class="page edit">
+  <view v-if="s.isOwner" class="page edit">
     <view class="hero">
       <LuluSprite v-bind="sprites.chef" :width="118" />
       <view class="hero-copy">

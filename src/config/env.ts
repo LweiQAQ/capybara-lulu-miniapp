@@ -9,3 +9,9 @@
 export const API_BASE_URL = 'http://localhost:8080/api'
 export const REQUEST_TIMEOUT = 15000
 export const TOKEN_STORAGE_KEY = 'lulu_token'
+
+/** 订单通知（订阅消息）模板 ID；留空则不展示「开启订单提醒」入口。 */
+export const ORDER_TEMPLATE_ID = ''
+
+/** 开发模式：展示本地联调登录入口（生产环境请置为 false）。 */
+export const DEV_MODE = true

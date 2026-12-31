@@ -7,7 +7,7 @@ export type LoginResult = {
 }
 
 export const userApi = {
-  // Java 后端根据令牌返回当前用户及角色；未登录时返回游客
+  // 后端根据令牌返回当前用户、所属组与组内角色；未登录时返回游客
   me: () => request<CurrentUser>('/users/me', { silent: true })
 }
 

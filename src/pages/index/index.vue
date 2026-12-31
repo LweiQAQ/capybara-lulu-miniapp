@@ -84,7 +84,7 @@
     </view>
     <view v-if="checkout" class="overlay" @tap.self="checkout = false">
       <view class="card dialog">
-        <view class="section">给阿冲留句话～</view>
+        <view class="section">给主厨留句话～</view>
         <view class="field">
           <textarea v-model="message" maxlength="80" placeholder="留言（选填，最多80字）" />
           <view class="muted">{{ message.length }}/80</view>
@@ -170,7 +170,7 @@ function draw() {
   if (!pool.length) {
     uni.showModal({
       title: "提示",
-      content: "还没有可以抽的菜，先让阿冲录入菜品",
+      content: "还没有可以抽的菜，先让组长录入菜品",
       showCancel: false,
     });
     return;
@@ -195,6 +195,7 @@ async function submit() {
 }
 
 onShow(() => {
+  if (!s.ensureReady()) return;
   s.loadDishes().catch(() => {});
 });
 </script>

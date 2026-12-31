@@ -31,8 +31,28 @@ export type Order = {
   items: OrderItem[]
 }
 
+/** 家庭组。 */
+export type Group = {
+  id: string
+  name: string
+  inviteCode: string
+  ownerId: string
+  memberCount: number
+}
+
+/** 组内成员 / 待审核申请人。 */
+export type Member = {
+  userId: string
+  nickname: string
+  role: 'owner' | 'member'
+  status: 'pending' | 'approved'
+}
+
+/** 当前用户：登录身份 + 所属组（group 为已通过；pendingGroup 为审核中）。 */
 export type CurrentUser = {
   id: string
   nickname: string
-  role: 'admin' | 'user'
+  groupRole: 'owner' | 'member' | null
+  group: Group | null
+  pendingGroup: Group | null
 }

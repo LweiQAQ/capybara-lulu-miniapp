@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <view v-if="s.role === 'admin'">
+    <view v-if="s.isOwner">
       <view class="between">
         <view class="title">菜品管理</view>
         <button class="primary" @tap="edit()">新增菜品</button>
@@ -33,7 +33,7 @@ import DishArt from '../../components/DishArt.vue'
 const s = useAppStore()
 
 onShow(() => {
-  if (s.role !== 'admin') {
+  if (!s.isOwner) {
     uni.showToast({ title: '无权限', icon: 'none' })
     uni.switchTab({ url: '/pages/index/index' })
     return
